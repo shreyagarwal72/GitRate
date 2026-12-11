@@ -382,7 +382,7 @@
       </p>
       <div class="hero-actions">
         <a id="hero-submit" href="#" target="_blank" class="btn-primary">Submit a review</a>
-        <a href="#inbox" class="btn-secondary">Browse rated repos <span class="arrow">→</span></a>
+        <a href="browse.html" class="btn-secondary">Browse all repos <span class="arrow">→</span></a>
       </div>
     </section>
 
@@ -456,6 +456,11 @@
     let allRepos = [];
     let activeRepo = null;
 
+    const paramRepo = new URLSearchParams(window.location.search).get("repo");
+    if (paramRepo) {
+      window.location.replace(`repo.html?r=${encodeURIComponent(paramRepo)}`);
+    }
+
     async function loadIndex() {
       try {
         const res = await fetch(`${RAW_BASE}/index.json?t=${Date.now()}`);
@@ -483,7 +488,7 @@
         return;
       }
       list.innerHTML = repos.map((r) => `
-        <div class="ui-row ${activeRepo === r.repo ? 'active' : ''}" onclick="selectRepo('${r.repo}')">
+        <div class="ui-row ${activeRepo === r.repo ? 'active' : ''}" onclick="window.location.href='repo.html?r=${encodeURIComponent(r.repo)}'">
           <div class="ui-row-top">
             <span>${r.repo}</span>
             <span class="mono-num" style="color:var(--accent);">★ ${r.averageRating}</span>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repository Reviews — GitRate</title>
+  <meta name="theme-color" content="#0A0B0D" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A0B0D'/%3E%3Cpath d='M10 8v16M10 18c0-4 12-4 12-8' stroke='%23EDEDEA' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='24' r='2.5' fill='%23EDEDEA'/%3E%3Crect x='19' y='7' width='6' height='6' fill='%23D4FF3A'/%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root { --paper:#0A0B0D; --ink:#EDEDEA; --accent:#D4FF3A; --on-accent:#0A0B0D; --surface:#141519; --surface-2:#1C1E23; --muted:#8E9096; --line:#26282E; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--paper); color:var(--ink); font-family:'Geist',sans-serif; font-size:16px; line-height:1.6; }
+    .mono { font-family:'Geist Mono',monospace; font-size:14px; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
+    .mono-num { font-family:'Geist Mono',monospace; font-weight:500; }
+    .container { max-width:900px; margin:0 auto; padding:0 24px; }
+    nav { height:64px; border-bottom:1px solid var(--line); display:flex; align-items:center; }
+    .nav-inner { max-width:1160px; width:100%; margin:0 auto; padding:0 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .wordmark { display:flex; align-items:center; gap:10px; font-weight:600; font-size:18px; color:var(--ink); text-decoration:none; }
+    .btn-primary { display:inline-flex; align-items:center; border:1px solid var(--accent); color:var(--accent); border-radius:6px; font-size:14px; font-weight:500; padding:9px 16px; text-decoration:none; transition:0.15s; cursor:pointer; background:transparent; }
+    .btn-primary:hover { background:var(--accent); color:var(--on-accent); }
+    main { padding:48px 0 80px; }
+    .gh-card { display:flex; align-items:center; gap:14px; padding:16px; background:var(--surface); border:1px solid var(--line); border-radius:8px; margin:20px 0 28px; }
+    .review-card { padding:20px; background:var(--surface); border:1px solid var(--line); border-radius:8px; margin-bottom:14px; }
+    .review-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:14px; flex-wrap:wrap; gap:8px; }
+    .lime-label { font-family:'Geist Mono',monospace; font-size:14px; color:var(--accent); }
+    .tag-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .tag { font-family:'Geist Mono',monospace; font-size:13px; color:var(--muted); border:1px solid var(--line); padding:2px 8px; border-radius:4px; }
+    .reply-box { margin-top:14px; padding:12px; background:var(--surface-2); border-left:2px solid var(--accent); border-radius:4px; font-size:14px; }
+    footer { border-top:1px solid var(--line); padding:32px 0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="wordmark">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none"><path d="M10 6v20M10 19c0-5 12-5 12-10" stroke="#EDEDEA" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="26" r="3" fill="#EDEDEA"/><rect x="18.5" y="5.5" width="7" height="7" fill="#D4FF3A"/></svg>
+        <span>gitrate</span>
+      </a>
+      <a href="browse.html" class="mono" style="text-decoration:none;color:var(--accent);">← BROWSE REPOS</a>
+    </div>
+  </nav>
+
+  <main class="container" id="content">
+    <div class="mono">LOADING REPOSITORY...</div>
+  </main>
+
+  <footer class="container">
+    <span class="mono">© 2026 GITRATE</span>
+    <div style="display:flex;gap:20px;font-size:14px;">
+      <a href="browse.html" style="color:var(--muted);text-decoration:none;">Browse</a>
+      <a href="privacy.html" style="color:var(--muted);text-decoration:none;">Privacy</a>
+      <a href="terms.html" style="color:var(--muted);text-decoration:none;">Terms</a>
+    </div>
+  </footer>
+
+  <script>
+    const DB_REPO = "shreyagarwal72/foss-reviews-db";
+    const RAW_BASE = `https://raw.githubusercontent.com/${DB_REPO}/main`;
+    const ISSUE_URL = `https://github.com/${DB_REPO}/issues/new?template=submit-review.yml`;
+    const repo = new URLSearchParams(window.location.search).get("r") || new URLSearchParams(window.location.search).get("repo");
+
+    function timeAgo(dateStr) {
+      const days = Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000);
+      if (days < 1) return "TODAY";
+      if (days < 30) return `${days}D AGO`;
+      if (days < 365) return `${Math.floor(days / 30)}MO AGO`;
+      return `${Math.floor(days / 365)}Y AGO`;
+    }
+
+    async function load() {
+      const el = document.getElementById("content");
+      if (!repo) {
+        el.innerHTML = `<div class="mono">NO REPOSITORY SPECIFIED. <a href="browse.html" style="color:var(--accent);">BROWSE REPOS →</a></div>`;
+        return;
+      }
+      document.title = `${repo} — GitRate`;
+      const rateUrl = `${ISSUE_URL}&title=${encodeURIComponent('[Review] ' + repo)}`;
+      const badgeMd = `![GitRate](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/${DB_REPO}/main/badges/${repo}.json)`;
+
+      let ghHtml = "";
+      let reviewsHtml = "";
+      let metaText = "NO REVIEWS YET";
+
+      const [revRes, ghRes, relRes] = await Promise.allSettled([
+        fetch(`${RAW_BASE}/reviews/${repo}.json?t=${Date.now()}`),
+        fetch(`https://api.github.com/repos/${repo}`),
+        fetch(`https://api.github.com/repos/${repo}/releases/latest`)
+      ]);
+
+      let releaseTag = "";
+      if (relRes.status === "fulfilled" && relRes.value.ok) {
+        const rel = await relRes.value.json();
+        if (rel.tag_name) releaseTag = ` · <a href="${rel.html_url}" target="_blank" style="color:var(--accent);text-decoration:none;">LATEST: ${rel.tag_name} ↗</a>`;
+      }
+
+      if (ghRes.status === "fulfilled" && ghRes.value.ok) {
+        const gh = await ghRes.value.json();
+        const daysOld = Math.floor((Date.now() - new Date(gh.pushed_at).getTime()) / 86400000);
+        const health = daysOld <= 90 ? "ACTIVE" : daysOld <= 365 ? "SLOW" : "STALE";
+        ghHtml = `
+          <div class="gh-card">
+            <img src="${gh.owner.avatar_url}" alt="${repo}" width="44" height="44" style="border-radius:6px;" />
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:15px;color:var(--ink);">${gh.description || "No description"}</div>
+              <div class="mono" style="margin-top:4px;">★ ${gh.stargazers_count.toLocaleString()} · ${health} (${timeAgo(gh.pushed_at)})${releaseTag}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (revRes.status === "fulfilled" && revRes.value.ok) {
+        const data = await revRes.value.json();
+        metaText = `AVERAGE: ${data.averageRating}/5 · ${data.reviewCount} REVIEW(S)`;
+        reviewsHtml = (data.reviews || []).map((rev) => `
+          <div class="review-card">
+            <div class="review-head">
+              <span class="lime-label">@${rev.author} ${rev.version ? '· ' + rev.version : ''} ${rev.contributor ? '<span style="border:1px solid var(--accent);padding:1px 5px;border-radius:4px;font-size:11px;margin-left:4px;">CONTRIBUTOR</span>' : ''}</span>
+              <span class="mono-num" style="color:var(--accent);">★ ${rev.rating}/5 ${rev.helpfulCount ? `· 👍 ${rev.helpfulCount}` : ''}</span>
+            </div>
+            <div style="font-weight:500;font-size:17px;margin-bottom:6px;">${rev.title}</div>
+            <div style="font-size:15px;color:var(--muted);">${rev.body}</div>
+            ${rev.tags?.length ? `<div class="tag-list">${rev.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>` : ''}
+            ${rev.maintainerReply ? `<div class="reply-box"><div class="mono" style="color:var(--accent);margin-bottom:4px;">MAINTAINER REPLY (@${rev.maintainerReply.author})</div><div>${rev.maintainerReply.body}</div></div>` : ''}
+          </div>
+        `).join("");
+      }
+
+      if (!reviewsHtml) {
+        reviewsHtml = `<div class="review-card"><div style="color:var(--muted);">No written reviews yet for ${repo}. Be the first to rate it.</div></div>`;
+      }
+
+      el.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+          <div>
+            <div class="mono">${metaText}</div>
+            <h1 style="font-size:clamp(28px,4vw,42px);font-weight:500;letter-spacing:-0.03em;margin-top:6px;">
+              <a href="https://github.com/${repo}" target="_blank" style="color:var(--ink);text-decoration:none;">${repo} ↗</a>
+            </h1>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <button onclick="navigator.clipboard.writeText('${badgeMd}');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy badge',1500)" class="btn-primary" style="border-color:var(--line);color:var(--muted);">Copy badge</button>
+            <a href="${rateUrl}" target="_blank" class="btn-primary">Rate this repo</a>
+          </div>
+        </div>
+        ${ghHtml}
+        ${reviewsHtml}
+      `;
+    }
+
+    load();
+  </script>
+</body>
+</html>

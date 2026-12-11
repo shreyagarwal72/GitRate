@@ -676,6 +676,9 @@
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
     loadIndex();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
   </script>
 </body>
 </html>

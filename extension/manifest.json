@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "GitRate — GitHub Repo Ratings",
+  "version": "1.0.0",
+  "description": "Shows GitRate community ratings directly on GitHub repository pages.",
+  "permissions": [],
+  "host_permissions": [
+    "https://raw.githubusercontent.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

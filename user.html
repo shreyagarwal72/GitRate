@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reviewer Profile — GitRate</title>
+  <meta name="theme-color" content="#0A0B0D" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root { --paper:#0A0B0D; --ink:#EDEDEA; --accent:#D4FF3A; --surface:#141519; --muted:#8E9096; --line:#26282E; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--paper); color:var(--ink); font-family:'Geist',sans-serif; font-size:16px; line-height:1.6; }
+    .mono { font-family:'Geist Mono',monospace; font-size:14px; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
+    .container { max-width:860px; margin:0 auto; padding:0 24px; }
+    nav { height:64px; border-bottom:1px solid var(--line); display:flex; align-items:center; }
+    .nav-inner { max-width:1160px; width:100%; margin:0 auto; padding:0 24px; display:flex; align-items:center; justify-content:space-between; }
+    .wordmark { display:flex; align-items:center; gap:10px; font-weight:600; font-size:18px; color:var(--ink); text-decoration:none; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:18px; margin-bottom:14px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="wordmark">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none"><path d="M10 6v20M10 19c0-5 12-5 12-10" stroke="#EDEDEA" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="26" r="3" fill="#EDEDEA"/><rect x="18.5" y="5.5" width="7" height="7" fill="#D4FF3A"/></svg>
+        <span>gitrate</span>
+      </a>
+      <a href="browse.html" class="mono" style="text-decoration:none;color:var(--accent);">← BROWSE REPOS</a>
+    </div>
+  </nav>
+  <main class="container" style="padding:48px 24px 80px;" id="content">
+    <div class="mono">LOADING REVIEWER...</div>
+  </main>
+  <script>
+    const RAW_BASE = "https://raw.githubusercontent.com/shreyagarwal72/foss-reviews-db/main";
+    const user = new URLSearchParams(window.location.search).get("u");
+
+    async function load() {
+      const el = document.getElementById("content");
+      if (!user) {
+        el.innerHTML = `<div class="mono">NO USERNAME SPECIFIED.</div>`;
+        return;
+      }
+      document.title = `@${user} — GitRate`;
+      const idxRes = await fetch(`${RAW_BASE}/index.json?t=${Date.now()}`);
+      const idx = idxRes.ok ? await idxRes.json() : { repos: [] };
+      const results = await Promise.all(
+        (idx.repos || []).map(async (r) => {
+          const res = await fetch(`${RAW_BASE}/reviews/${r.repo}.json?t=${Date.now()}`);
+          if (!res.ok) return null;
+          const data = await res.json();
+          const rev = (data.reviews || []).find((x) => x.author.toLowerCase() === user.toLowerCase());
+          return rev ? { repo: r.repo, rev } : null;
+        })
+      );
+      const found = results.filter(Boolean);
+      el.innerHTML = `
+        <div class="mono">REVIEWER PROFILE</div>
+        <h1 style="font-size:36px;font-weight:500;letter-spacing:-0.03em;margin:8px 0 24px;">@${user} <span class="mono" style="margin-left:8px;">(${found.length} REVIEWS)</span></h1>
+        ${found.length ? found.map(({ repo, rev }) => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <a href="repo.html?r=${encodeURIComponent(repo)}" style="color:var(--accent);text-decoration:none;font-weight:500;">${repo} ↗</a>
+              <span class="mono" style="color:var(--accent);">★ ${rev.rating}/5</span>
+            </div>
+            <div style="font-weight:500;margin-bottom:4px;">${rev.title}</div>
+            <div style="color:var(--muted);font-size:15px;">${rev.body}</div>
+          </div>
+        `).join("") : `<div class="mono">NO REVIEWS FOUND FOR @${user}.</div>`}
+      `;
+    }
+    load();
+  </script>
+</body>
+</html>

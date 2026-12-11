@@ -133,7 +133,7 @@
         reviewsHtml = distHtml + (data.reviews || []).map((rev) => `
           <div class="review-card">
             <div class="review-head">
-              <span class="lime-label">@${rev.author} ${rev.version ? '· ' + rev.version : ''} ${rev.contributor ? '<span style="border:1px solid var(--accent);padding:1px 5px;border-radius:4px;font-size:11px;margin-left:4px;">CONTRIBUTOR</span>' : ''}</span>
+              <span class="lime-label"><a href="user.html?u=${encodeURIComponent(rev.author)}" style="color:var(--accent);text-decoration:none;">@${rev.author}</a> ${rev.version ? '· ' + rev.version : ''} ${rev.contributor ? '<span style="border:1px solid var(--accent);padding:1px 5px;border-radius:4px;font-size:11px;margin-left:4px;">CONTRIBUTOR</span>' : ''}</span>
               <span class="mono-num" style="color:var(--accent);">★ ${rev.rating}/5 ${rev.helpfulCount ? `· 👍 ${rev.helpfulCount}` : ''}</span>
             </div>
             <div style="font-weight:500;font-size:17px;margin-bottom:6px;">${rev.title}</div>
@@ -157,6 +157,7 @@
             </h1>
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <a href="${RAW_BASE}/reviews/${repo}.json" target="_blank" class="btn-primary" style="border-color:var(--line);color:var(--muted);">Raw JSON ↗</a>
             <button onclick="if(navigator.share){navigator.share({title:'${repo} — GitRate',url:location.href})}else{navigator.clipboard.writeText(location.href);this.textContent='Link copied!';setTimeout(()=>this.textContent='Share',1500)}" class="btn-primary" style="border-color:var(--line);color:var(--muted);">Share</button>
             <button onclick="navigator.clipboard.writeText('${badgeMd}');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy badge',1500)" class="btn-primary" style="border-color:var(--line);color:var(--muted);">Copy badge</button>
             <a href="${rateUrl}" target="_blank" class="btn-primary">Rate this repo</a>

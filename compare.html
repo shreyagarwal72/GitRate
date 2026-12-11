@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compare Repositories — GitRate</title>
+  <meta name="theme-color" content="#0A0B0D" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root { --paper:#0A0B0D; --ink:#EDEDEA; --accent:#D4FF3A; --on-accent:#0A0B0D; --surface:#141519; --surface-2:#1C1E23; --muted:#8E9096; --line:#26282E; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--paper); color:var(--ink); font-family:'Geist',sans-serif; font-size:16px; line-height:1.6; }
+    .mono { font-family:'Geist Mono',monospace; font-size:14px; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
+    .container { max-width:1000px; margin:0 auto; padding:0 24px; }
+    nav { height:64px; border-bottom:1px solid var(--line); display:flex; align-items:center; }
+    .nav-inner { max-width:1160px; width:100%; margin:0 auto; padding:0 24px; display:flex; align-items:center; justify-content:space-between; }
+    .wordmark { display:flex; align-items:center; gap:10px; font-weight:600; font-size:18px; color:var(--ink); text-decoration:none; }
+    .inputs { display:flex; gap:12px; flex-wrap:wrap; margin:24px 0 32px; }
+    .input { flex:1; min-width:220px; background:var(--surface-2); border:1px solid var(--line); border-radius:6px; color:var(--ink); padding:10px 14px; font-size:15px; outline:none; }
+    .input:focus { border-color:var(--accent); }
+    .btn { border:1px solid var(--accent); color:var(--accent); background:transparent; border-radius:6px; padding:10px 18px; font-weight:500; cursor:pointer; transition:0.15s; }
+    .btn:hover { background:var(--accent); color:var(--on-accent); }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding-bottom:80px; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:20px; }
+    .row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); font-size:15px; }
+    @media (max-width:768px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="wordmark">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none"><path d="M10 6v20M10 19c0-5 12-5 12-10" stroke="#EDEDEA" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="26" r="3" fill="#EDEDEA"/><rect x="18.5" y="5.5" width="7" height="7" fill="#D4FF3A"/></svg>
+        <span>gitrate</span>
+      </a>
+      <a href="browse.html" class="mono" style="text-decoration:none;color:var(--accent);">← BROWSE REPOS</a>
+    </div>
+  </nav>
+  <main class="container" style="padding-top:48px;">
+    <div class="mono">SIDE-BY-SIDE COMPARISON</div>
+    <h1 style="font-size:36px;font-weight:500;letter-spacing:-0.03em;margin-top:8px;">Compare repositories</h1>
+    <div class="inputs">
+      <input id="repoA" class="input" placeholder="First repo (owner/repo)" />
+      <input id="repoB" class="input" placeholder="Second repo (owner/repo)" />
+      <button onclick="runCompare()" class="btn">Compare</button>
+    </div>
+    <div id="result" class="grid"></div>
+  </main>
+  <script>
+    const RAW_BASE = "https://raw.githubusercontent.com/shreyagarwal72/foss-reviews-db/main";
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("a")) document.getElementById("repoA").value = params.get("a");
+    if (params.get("b")) document.getElementById("repoB").value = params.get("b");
+
+    async function fetchRepo(repo) {
+      if (!repo) return null;
+      const [revRes, ghRes] = await Promise.allSettled([
+        fetch(`${RAW_BASE}/reviews/${repo}.json?t=${Date.now()}`),
+        fetch(`https://api.github.com/repos/${repo}`)
+      ]);
+      const rev = revRes.status === "fulfilled" && revRes.value.ok ? await revRes.value.json() : null;
+      const gh = ghRes.status === "fulfilled" && ghRes.value.ok ? await ghRes.value.json() : null;
+      return { repo, rev, gh };
+    }
+
+    function renderCard(d) {
+      if (!d) return `<div class="card"><div class="mono">ENTER A REPO</div></div>`;
+      return `
+        <div class="card">
+          <h2 style="font-size:20px;font-weight:500;margin-bottom:14px;">
+            <a href="repo.html?r=${encodeURIComponent(d.repo)}" style="color:var(--accent);text-decoration:none;">${d.repo} ↗</a>
+          </h2>
+          <div class="row"><span class="mono">GITRATE</span><span>${d.rev ? `★ ${d.rev.averageRating}/5 (${d.rev.reviewCount})` : "No reviews"}</span></div>
+          <div class="row"><span class="mono">GITHUB STARS</span><span>${d.gh ? d.gh.stargazers_count.toLocaleString() : "—"}</span></div>
+          <div class="row"><span class="mono">LANGUAGE</span><span>${d.gh?.language || "—"}</span></div>
+          <div class="row" style="border-bottom:none;"><span class="mono">LAST PUSH</span><span>${d.gh ? new Date(d.gh.pushed_at).toLocaleDateString() : "—"}</span></div>
+        </div>
+      `;
+    }
+
+    async function runCompare() {
+      const a = document.getElementById("repoA").value.trim();
+      const b = document.getElementById("repoB").value.trim();
+      const resEl = document.getElementById("result");
+      resEl.innerHTML = `<div class="mono">LOADING...</div>`;
+      const [da, db] = await Promise.all([fetchRepo(a), fetchRepo(b)]);
+      resEl.innerHTML = renderCard(da) + renderCard(db);
+    }
+
+    if (params.get("a") || params.get("b")) runCompare();
+  </script>
+</body>
+</html>

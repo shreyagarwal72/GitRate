@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CMD="${1:-}"
+REPO="${2:-}"
+RAW_BASE="https://raw.githubusercontent.com/shreyagarwal72/foss-reviews-db/main"
+
+if [ -z "$CMD" ] || [ -z "$REPO" ]; then
+  echo "Usage:"
+  echo "  gh-gitrate view <owner/repo>   # Show GitRate score & reviews"
+  echo "  gh-gitrate rate <owner/repo>   # Open review form in browser"
+  exit 1
+fi
+
+case "$CMD" in
+  view)
+    JSON=$(curl -fsSL "${RAW_BASE}/reviews/${REPO}.json" 2>/dev/null || true)
+    if [ -z "$JSON" ]; then
+      echo "No reviews yet for ${REPO}."
+      echo "Rate it: https://github.com/shreyagarwal72/foss-reviews-db/issues/new?template=submit-review.yml&repo=${REPO}"
+      exit 0
+    fi
+    echo "$JSON" | grep -E '"repo"|"averageRating"|"reviewCount"|"author"|"rating"|"title"' | sed 's/^[[:space:]]*//'
+    ;;
+  rate)
+    URL="https://github.com/shreyagarwal72/foss-reviews-db/issues/new?template=submit-review.yml&title=%5BReview%5D%20${REPO}&repo=${REPO}"
+    echo "Open in browser: $URL"
+    command -v xdg-open >/dev/null && xdg-open "$URL" || true
+    ;;
+  *)
+    echo "Unknown command: $CMD"
+    exit 1
+    ;;
+esac

@@ -124,7 +124,37 @@
       text-decoration: none;
       transition: color 0.15s;
     }
-    .nav-links a:hover { color: var(--ink); }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+    .nav-links a.active { border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: var(--accent);
+      z-index: 50;
+      transition: width 0.05s linear;
+    }
+    #back-to-top {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px;
+      cursor: pointer;
+      display: none;
+      z-index: 40;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    #back-to-top:hover { border-color: var(--accent); color: var(--accent); }
+    .reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
 
     /* Buttons */
     .btn-primary {
@@ -354,6 +384,8 @@
   </style>
 </head>
 <body>
+  <div id="scroll-progress"></div>
+  <button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ TOP</button>
   <nav>
     <div class="container nav-inner">
       <a href="#" class="wordmark">
@@ -365,8 +397,9 @@
         <span>gitrate</span>
       </a>
       <div class="nav-links">
-        <a href="#inbox">Explorer</a>
+        <a href="#inbox" class="active">Explorer</a>
         <a href="browse.html">Browse</a>
+        <a href="compare.html">Compare</a>
         <a href="#how">How it works</a>
         <a href="privacy.html">Privacy</a>
         <a href="terms.html">Terms</a>
@@ -392,7 +425,7 @@
       <div class="ui-topbar">
         <span id="inbox-count" class="mono">REPOS · LOADING</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <input id="search" type="text" class="ui-search" placeholder="Filter owner/repo..." />
+          <input id="search" type="text" class="ui-search" placeholder="Filter owner/repo... (press /)" />
           <select id="sort" class="ui-search" style="width:auto;">
             <option value="rating">Highest Rated</option>
             <option value="reviews">Most Reviewed</option>
@@ -410,12 +443,12 @@
 
     <section id="how" class="section">
       <div class="mono" style="margin-bottom: 24px;">HOW IT WORKS</div>
-      <div class="how-row">
+      <div class="how-row reveal">
         <span class="mono">01</span>
         <h3>Submit via GitHub</h3>
         <p>Click Rate on any repository. Your GitHub account authenticates the review so there are no bots or spam.</p>
       </div>
-      <div class="how-row">
+      <div class="how-row reveal">
         <span class="mono">02</span>
         <h3>Automated verification</h3>
         <p>A GitHub Action validates your rating, upserts one review per user per repo, and rebuilds the static index.</p>
@@ -621,6 +654,30 @@
 
     document.getElementById("search").addEventListener("input", () => renderList(getSortedFiltered()));
     document.getElementById("sort").addEventListener("change", () => renderList(getSortedFiltered()));
+
+    // Scroll progress bar & Back-to-top button
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100;
+      document.getElementById("scroll-progress").style.width = `${pct}%`;
+      document.getElementById("back-to-top").style.display = h.scrollTop > 300 ? "block" : "none";
+    });
+
+    // '/' keyboard shortcut to focus search
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
+        e.preventDefault();
+        document.getElementById("search").focus();
+      }
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
     loadIndex();
   </script>

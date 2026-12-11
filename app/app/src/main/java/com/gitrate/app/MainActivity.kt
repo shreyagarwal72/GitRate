@@ -5,7 +5,14 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,7 +31,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
@@ -64,49 +77,109 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun GitRateRoot() {
+    var showSplash by remember { mutableStateOf(true) }
     var selectedRepo by remember { mutableStateOf<String?>(null) }
     var tab by remember { mutableIntStateOf(0) }
 
-    if (selectedRepo != null) {
-        RepoDetailScreen(repo = selectedRepo!!, onBack = { selectedRepo = null })
-        return
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(950)
+        showSplash = false
     }
 
-    Scaffold(
-        containerColor = Paper,
-        bottomBar = {
-            NavigationBar(containerColor = Paper, tonalElevation = 0.dp) {
-                val items = listOf(
-                    "Explorer" to Icons.Default.Star,
-                    "Browse" to Icons.Default.GridView,
-                    "Ranks" to Icons.Default.Leaderboard,
-                    "Compare" to Icons.Default.CompareArrows
-                )
-                items.forEachIndexed { i, (label, icon) ->
-                    NavigationBarItem(
-                        selected = tab == i,
-                        onClick = { tab = i },
-                        icon = { Icon(icon, contentDescription = label) },
-                        label = { Text(label, fontSize = 11.sp) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Accent,
-                            selectedTextColor = Accent,
-                            unselectedIconColor = Muted,
-                            unselectedTextColor = Muted,
-                            indicatorColor = Surface2
-                        )
-                    )
+    Box(Modifier.fillMaxSize().background(Paper)) {
+        if (!showSplash) {
+            if (selectedRepo != null) {
+                RepoDetailScreen(repo = selectedRepo!!, onBack = { selectedRepo = null })
+            } else {
+                Scaffold(
+                    containerColor = Paper,
+                    bottomBar = {
+                        NavigationBar(containerColor = Paper, tonalElevation = 0.dp) {
+                            val items = listOf(
+                                "Explorer" to Icons.Default.Star,
+                                "Browse" to Icons.Default.GridView,
+                                "Ranks" to Icons.Default.Leaderboard,
+                                "Compare" to Icons.Default.CompareArrows
+                            )
+                            items.forEachIndexed { i, (label, icon) ->
+                                NavigationBarItem(
+                                    selected = tab == i,
+                                    onClick = { tab = i },
+                                    icon = { Icon(icon, contentDescription = label) },
+                                    label = { Text(label, fontSize = 11.sp) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = Accent,
+                                        selectedTextColor = Accent,
+                                        unselectedIconColor = Muted,
+                                        unselectedTextColor = Muted,
+                                        indicatorColor = Surface2
+                                    )
+                                )
+                            }
+                        }
+                    }
+                ) { padding ->
+                    Box(Modifier.padding(padding).fillMaxSize()) {
+                        when (tab) {
+                            0 -> ExplorerScreen(onOpenRepo = { selectedRepo = it })
+                            1 -> BrowseScreen(onOpenRepo = { selectedRepo = it })
+                            2 -> LeaderboardScreen(onOpenRepo = { selectedRepo = it })
+                            3 -> CompareScreen(onOpenRepo = { selectedRepo = it })
+                        }
+                    }
                 }
             }
         }
-    ) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
-            when (tab) {
-                0 -> ExplorerScreen(onOpenRepo = { selectedRepo = it })
-                1 -> BrowseScreen(onOpenRepo = { selectedRepo = it })
-                2 -> LeaderboardScreen(onOpenRepo = { selectedRepo = it })
-                3 -> CompareScreen(onOpenRepo = { selectedRepo = it })
+
+        AnimatedVisibility(
+            visible = showSplash,
+            enter = fadeIn(tween(200)),
+            exit = fadeOut(tween(350))
+        ) {
+            QuantumSplashScreen()
+        }
+    }
+}
+
+@Composable
+fun QuantumSplashScreen() {
+    val scale = remember { Animatable(0.65f) }
+    val alpha = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        launch { scale.animateTo(1f, tween(650, easing = FastOutSlowInEasing)) }
+        launch { alpha.animateTo(1f, tween(500, easing = FastOutSlowInEasing)) }
+    }
+
+    Box(
+        Modifier.fillMaxSize().background(Paper),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+                this.alpha = alpha.value
             }
+        ) {
+            Canvas(Modifier.size(72.dp)) {
+                val w = size.width
+                val h = size.height
+                val path = Path().apply {
+                    moveTo(w * 0.32f, h * 0.2f)
+                    lineTo(w * 0.32f, h * 0.8f)
+                    moveTo(w * 0.32f, h * 0.6f)
+                    cubicTo(w * 0.32f, h * 0.42f, w * 0.72f, h * 0.42f, w * 0.72f, h * 0.28f)
+                }
+                drawPath(path, color = Ink, style = Stroke(width = 6f, cap = StrokeCap.Round))
+                drawCircle(color = Ink, radius = 6f, center = Offset(w * 0.32f, h * 0.8f))
+                drawRect(color = Accent, topLeft = Offset(w * 0.62f, h * 0.18f), size = Size(w * 0.2f, h * 0.2f))
+            }
+            Spacer(Modifier.height(16.dp))
+            Text("gitrate", fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+            Spacer(Modifier.height(4.dp))
+            Text("COMMUNITY RATINGS", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = Accent)
         }
     }
 }

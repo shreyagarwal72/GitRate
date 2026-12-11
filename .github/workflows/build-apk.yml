@@ -24,18 +24,15 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - uses: subosito/flutter-action@v2
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          channel: "stable"
+          gradle-version: "8.9"
 
-      - name: Generate Android project & build APK
-        run: |
-          flutter create --org com.gitrate --project-name gitrate_app --platforms android .
-          flutter pub get
-          flutter build apk --release
+      - name: Build Android APK
+        run: gradle assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gitrate-v1.0.0-release
-          path: app/build/app/outputs/flutter-apk/app-release.apk
+          name: gitrate-v1.0-kotlin-apk
+          path: app/app/build/outputs/apk/debug/app-debug.apk

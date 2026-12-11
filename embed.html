@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitRate Widget</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:#0A0B0D; color:#EDEDEA; font-family:'Geist',sans-serif; padding:12px; }
+    .widget { background:#141519; border:1px solid #26282E; border-radius:8px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .mono { font-family:'Geist Mono',monospace; font-size:13px; color:#8E9096; }
+    .score { font-family:'Geist Mono',monospace; font-size:16px; color:#D4FF3A; font-weight:500; }
+    a { color:#EDEDEA; text-decoration:none; font-weight:500; }
+  </style>
+</head>
+<body>
+  <div id="w" class="widget"><span class="mono">LOADING...</span></div>
+  <script>
+    const repo = new URLSearchParams(location.search).get("r");
+    const RAW_BASE = "https://raw.githubusercontent.com/shreyagarwal72/foss-reviews-db/main";
+    async function load() {
+      const el = document.getElementById("w");
+      if (!repo) { el.innerHTML = `<span class="mono">MISSING ?r=owner/repo</span>`; return; }
+      const res = await fetch(`${RAW_BASE}/reviews/${repo}.json?t=${Date.now()}`).catch(() => null);
+      const data = res && res.ok ? await res.json() : null;
+      el.innerHTML = `
+        <div>
+          <a href="https://gitrate.pages.dev/repo.html?r=${encodeURIComponent(repo)}" target="_blank">${repo} ↗</a>
+          <div class="mono" style="margin-top:2px;">${data ? `${data.reviewCount} review(s) on GitRate` : "Not rated yet"}</div>
+        </div>
+        <span class="score">${data ? `★ ${data.averageRating}/5` : "Rate ↗"}</span>
+      `;
+    }
+    load();
+  </script>
+</body>
+</html>

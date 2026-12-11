@@ -140,6 +140,9 @@
             <div style="font-size:15px;color:var(--muted);">${rev.body}</div>
             ${rev.tags?.length ? `<div class="tag-list">${rev.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>` : ''}
             ${rev.maintainerReply ? `<div class="reply-box"><div class="mono" style="color:var(--accent);margin-bottom:4px;">MAINTAINER REPLY (@${rev.maintainerReply.author})</div><div>${rev.maintainerReply.body}</div></div>` : ''}
+            <div style="margin-top:10px;text-align:right;">
+              <a href="https://github.com/${DB_REPO}/issues/new?title=${encodeURIComponent('[Report] ' + repo + ' (' + rev.id + ')')}" target="_blank" class="mono" style="font-size:12px;text-decoration:none;color:var(--muted);">Report</a>
+            </div>
           </div>
         `).join("");
       }

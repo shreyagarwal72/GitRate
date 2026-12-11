@@ -58,6 +58,12 @@
       <div class="mono">F-DROID &amp; GITHUB CATALOG</div>
       <h1>Browse repositories</h1>
       <input id="search" type="text" class="search" placeholder="Search apps or owner/repo..." />
+      <div id="tag-filters" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button class="btn-primary" onclick="filterTag('')">All</button>
+        <button class="btn-primary" style="border-color:var(--line);color:var(--muted);" onclick="filterTag('lightweight')">Lightweight</button>
+        <button class="btn-primary" style="border-color:var(--line);color:var(--muted);" onclick="filterTag('android')">Android</button>
+        <button class="btn-primary" style="border-color:var(--line);color:var(--muted);" onclick="filterTag('music')">Music</button>
+      </div>
     </div>
     <div id="grid" class="grid">
       <div class="mono">LOADING CATALOG...</div>
@@ -114,6 +120,12 @@
           </div>
         </div>
       `).join("");
+    }
+
+    function filterTag(tag) {
+      document.getElementById("search").value = tag;
+      const q = tag.toLowerCase();
+      render(apps.filter(a => a.name.toLowerCase().includes(q) || a.repo.toLowerCase().includes(q) || (a.summary || "").toLowerCase().includes(q)).slice(0, 60));
     }
 
     document.getElementById("search").addEventListener("input", (e) => {

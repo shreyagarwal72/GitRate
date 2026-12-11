@@ -76,7 +76,8 @@
       }
       document.title = `${repo} — GitRate`;
       const rateUrl = `${ISSUE_URL}&title=${encodeURIComponent('[Review] ' + repo)}`;
-      const badgeMd = `![GitRate](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/${DB_REPO}/main/badges/${repo}.json)`;
+      const badgeUrl = `https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/${DB_REPO}/main/badges/${repo}.json&labelColor=0A0B0D&color=D4FF3A&style=flat-square`;
+      const badgeMd = `[![GitRate](${badgeUrl})](https://gitrate.pages.dev/repo.html?r=${encodeURIComponent(repo)})`;
 
       let ghHtml = "";
       let reviewsHtml = "";

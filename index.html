@@ -9,6 +9,7 @@
   <meta name="description" content="GitRate brings real 1-5 star ratings, version-aware reviews, and quick tags to GitHub repositories and F-Droid apps — going beyond raw star counts." />
   <meta name="keywords" content="GitRate, GitHub reviews, F-Droid ratings, open source app reviews, FOSS, Orion Store" />
   <meta name="theme-color" content="#0A0B0D" />
+  <link rel="manifest" href="manifest.json" />
   <meta property="og:title" content="GitRate — Real ratings for GitHub &amp; F-Droid apps" />
   <meta property="og:description" content="Community-driven 1-5 star ratings, version-aware reviews, and quick tags for open-source repositories." />
   <meta property="og:type" content="website" />
@@ -436,7 +437,12 @@
         allRepos = data.repos || [];
         document.getElementById("inbox-count").textContent = `REPOS · ${allRepos.length} RATED`;
         renderList(allRepos);
-        if (allRepos.length > 0) selectRepo(allRepos[0].repo);
+        const paramRepo = new URLSearchParams(window.location.search).get("repo");
+        if (paramRepo) {
+          selectRepo(paramRepo);
+        } else if (allRepos.length > 0) {
+          selectRepo(allRepos[0].repo);
+        }
       } catch (err) {
         document.getElementById("repo-list").innerHTML =
           `<div style="padding:18px;color:var(--muted);font-size:14px;">Could not load index.json (${err.message}).</div>`;
@@ -465,6 +471,10 @@
 
     async function selectRepo(repo) {
       activeRepo = repo;
+      const url = new URL(window.location);
+      url.searchParams.set("repo", repo);
+      history.replaceState({}, "", url);
+
       renderList(allRepos.filter(r => r.repo.toLowerCase().includes(document.getElementById("search").value.toLowerCase())));
       const pane = document.getElementById("repo-pane");
       pane.innerHTML = `<div class="mono">LOADING ${repo}...</div>`;
@@ -472,11 +482,29 @@
       const rateUrl = `${ISSUE_URL}&title=${encodeURIComponent('[Review] ' + repo)}`;
       let reviewsHtml = "";
       let metaText = "NO DETAILED REVIEWS YET";
+      let ghHtml = "";
 
       try {
-        const res = await fetch(`${RAW_BASE}/reviews/${repo}.json?t=${Date.now()}`);
-        if (res.ok) {
-          const data = await res.json();
+        const [revRes, ghRes] = await Promise.allSettled([
+          fetch(`${RAW_BASE}/reviews/${repo}.json?t=${Date.now()}`),
+          fetch(`https://api.github.com/repos/${repo}`)
+        ]);
+
+        if (ghRes.status === "fulfilled" && ghRes.value.ok) {
+          const gh = await ghRes.value.json();
+          ghHtml = `
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;">
+              <img src="${gh.owner.avatar_url}" alt="${repo}" width="36" height="36" style="border-radius:6px;" />
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${gh.description || "No description"}</div>
+                <div class="mono" style="margin-top:2px;">★ ${gh.stargazers_count.toLocaleString()} STARS · ${gh.language || "FOSS"}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (revRes.status === "fulfilled" && revRes.value.ok) {
+          const data = await revRes.value.json();
           metaText = `AVERAGE: ${data.averageRating}/5 · ${data.reviewCount} REVIEW(S)`;
           reviewsHtml = (data.reviews || []).map((rev) => `
             <div class="review-card">
@@ -496,18 +524,23 @@
         reviewsHtml = `<div class="review-card"><div style="color:var(--muted);font-size:15px;">No written reviews yet for ${repo}. Be the first to rate it.</div></div>`;
       }
 
+      const badgeMd = `![GitRate](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/${DB_REPO}/main/badges/${repo}.json)`;
+
       pane.innerHTML = `
         <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
             <a href="https://github.com/${repo}" target="_blank" style="font-size:20px;font-weight:500;color:var(--ink);text-decoration:none;">
               ${repo} ↗
             </a>
             <span class="mono">${metaText}</span>
           </div>
+          ${ghHtml}
           ${reviewsHtml}
         </div>
         <div class="pane-footer">
-          <span class="mono">POWERED BY GITHUB ISSUES</span>
+          <button onclick="navigator.clipboard.writeText('${badgeMd}');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy README badge',1500)" class="btn-secondary" style="background:none;border:none;font-size:14px;color:var(--muted);">
+            Copy README badge
+          </button>
           <a href="${rateUrl}" target="_blank" class="btn-primary">Rate this repo</a>
         </div>
       `;

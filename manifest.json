@@ -1,0 +1,16 @@
+{
+  "name": "GitRate",
+  "short_name": "GitRate",
+  "description": "Real ratings & reviews for GitHub & F-Droid apps",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0B0D",
+  "theme_color": "#0A0B0D",
+  "icons": [
+    {
+      "src": "og-banner.jpg",
+      "sizes": "1200x630",
+      "type": "image/jpeg"
+    }
+  ]
+}

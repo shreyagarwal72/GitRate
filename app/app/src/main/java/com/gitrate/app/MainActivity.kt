@@ -453,7 +453,7 @@ fun RepoDetailScreen(repo: String, onBack: () -> Unit) {
                             Text(ghMeta!!.description, fontSize = 14.sp, color = Ink)
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "★ ${ghMeta!!.stars} STARS${ghMeta!!.latestTag != null ? " · LATEST: ${ghMeta!!.latestTag}" : ""}",
+                                "★ ${ghMeta!!.stars} STARS" + (if (ghMeta!!.latestTag != null) " · LATEST: ${ghMeta!!.latestTag}" else ""),
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 12.sp,
                                 color = Accent
@@ -489,7 +489,7 @@ fun RepoDetailScreen(repo: String, onBack: () -> Unit) {
                                 .padding(14.dp)
                         ) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("@${rev.author}${rev.version != null ? " · ${rev.version}" : ""}", fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = Accent)
+                                Text("@${rev.author}" + (if (rev.version != null) " · ${rev.version}" else ""), fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = Accent)
                                 Text("★ ${rev.rating}/5", fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = Accent)
                             }
                             Spacer(Modifier.height(6.dp))

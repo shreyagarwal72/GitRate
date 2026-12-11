@@ -385,6 +385,11 @@
 </head>
 <body>
   <div id="scroll-progress"></div>
+  <div id="android-banner" style="display:none;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;text-align:center;font-size:14px;">
+    <span style="color:var(--ink);">GitRate for Android is available · </span>
+    <a href="https://github.com/shreyagarwal72/GitRate/releases/latest" target="_blank" style="color:var(--accent);font-weight:500;text-decoration:none;">Download APK ↗</a>
+    <button onclick="document.getElementById('android-banner').style.display='none'" style="background:none;border:none;color:var(--muted);margin-left:12px;cursor:pointer;">✕</button>
+  </div>
   <button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ TOP</button>
   <nav>
     <div class="container nav-inner">
@@ -678,6 +683,9 @@
     loadIndex();
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+    if (/Android/i.test(navigator.userAgent)) {
+      document.getElementById("android-banner").style.display = "block";
     }
   </script>
 </body>

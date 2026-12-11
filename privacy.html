@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — GitRate</title>
+  <meta name="theme-color" content="#0A0B0D" />
+  <link rel="canonical" href="https://gitrate.pages.dev/privacy.html" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root { --paper:#0A0B0D; --ink:#EDEDEA; --accent:#D4FF3A; --surface:#141519; --muted:#8E9096; --line:#26282E; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--paper); color:var(--ink); font-family:'Geist',sans-serif; font-size:16px; line-height:1.7; }
+    .mono { font-family:'Geist Mono',monospace; font-size:14px; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
+    .container { max-width:760px; margin:0 auto; padding:0 24px; }
+    nav { height:64px; border-bottom:1px solid var(--line); display:flex; align-items:center; }
+    .nav-inner { max-width:1160px; width:100%; margin:0 auto; padding:0 24px; display:flex; align-items:center; justify-content:space-between; }
+    .wordmark { display:flex; align-items:center; gap:10px; font-weight:600; font-size:18px; color:var(--ink); text-decoration:none; }
+    main { padding:64px 0 96px; }
+    h1 { font-size:40px; font-weight:500; letter-spacing:-0.03em; margin:12px 0 28px; }
+    h2 { font-size:20px; font-weight:500; margin:32px 0 10px; color:var(--ink); }
+    p { color:var(--muted); margin-bottom:16px; }
+    footer { border-top:1px solid var(--line); padding:32px 0; display:flex; justify-content:space-between; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="wordmark">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none"><path d="M10 6v20M10 19c0-5 12-5 12-10" stroke="#EDEDEA" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="26" r="3" fill="#EDEDEA"/><rect x="18.5" y="5.5" width="7" height="7" fill="#D4FF3A"/></svg>
+        <span>gitrate</span>
+      </a>
+      <a href="index.html" class="mono" style="text-decoration:none;color:var(--accent);">← BACK TO EXPLORER</a>
+    </div>
+  </nav>
+  <main class="container">
+    <div class="mono">PRIVACY POLICY</div>
+    <h1>Simple and transparent</h1>
+    <p>GitRate is a static web application with no backend database, no user accounts, no cookies, and no third-party analytics or ad trackers.</p>
+    <h2>1. Data we display</h2>
+    <p>All ratings and reviews displayed on GitRate are fetched from public JSON files stored in the <code>shreyagarwal72/foss-reviews-db</code> GitHub repository and public GitHub REST API endpoints.</p>
+    <h2>2. Submitting reviews</h2>
+    <p>When you submit a review, you do so directly on GitHub via a public GitHub Issue. Your GitHub username and review text are publicly visible in that repository.</p>
+    <h2>3. Local storage</h2>
+    <p>GitRate does not store personal data in cookies or localStorage.</p>
+  </main>
+  <footer class="container">
+    <span class="mono">© 2026 GITRATE</span>
+    <a href="terms.html" class="mono" style="text-decoration:none;">TERMS</a>
+  </footer>
+</body>
+</html>

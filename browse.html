@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Repositories — GitRate</title>
+  <meta name="description" content="Browse F-Droid and GitHub open-source repositories on GitRate." />
+  <meta name="theme-color" content="#0A0B0D" />
+  <link rel="canonical" href="https://gitrate.pages.dev/browse.html" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A0B0D'/%3E%3Cpath d='M10 8v16M10 18c0-4 12-4 12-8' stroke='%23EDEDEA' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='24' r='2.5' fill='%23EDEDEA'/%3E%3Crect x='19' y='7' width='6' height='6' fill='%23D4FF3A'/%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root { --paper:#0A0B0D; --ink:#EDEDEA; --accent:#D4FF3A; --on-accent:#0A0B0D; --surface:#141519; --surface-2:#1C1E23; --muted:#8E9096; --line:#26282E; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--paper); color:var(--ink); font-family:'Geist',sans-serif; font-size:16px; line-height:1.6; }
+    .mono { font-family:'Geist Mono',monospace; font-size:14px; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
+    .container { max-width:1160px; margin:0 auto; padding:0 24px; }
+    nav { height:64px; border-bottom:1px solid var(--line); display:flex; align-items:center; }
+    .nav-inner { width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .wordmark { display:flex; align-items:center; gap:10px; font-weight:600; font-size:18px; color:var(--ink); text-decoration:none; }
+    .nav-links { display:flex; gap:24px; font-size:15px; color:var(--muted); }
+    .nav-links a { color:inherit; text-decoration:none; }
+    .nav-links a:hover, .nav-links a.active { color:var(--ink); }
+    .btn-primary { display:inline-flex; align-items:center; border:1px solid var(--accent); color:var(--accent); border-radius:6px; font-size:14px; font-weight:500; padding:8px 14px; text-decoration:none; transition:0.15s; }
+    .btn-primary:hover { background:var(--accent); color:var(--on-accent); }
+    .header { padding:56px 0 32px; }
+    .header h1 { font-size:clamp(32px,4vw,52px); font-weight:500; letter-spacing:-0.03em; margin-top:12px; }
+    .search { width:100%; max-width:420px; background:var(--surface-2); border:1px solid var(--line); border-radius:6px; color:var(--ink); font-size:15px; padding:10px 14px; outline:none; margin-top:20px; }
+    .search:focus { border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; padding-bottom:80px; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; }
+    .card-title { font-weight:500; font-size:17px; color:var(--ink); }
+    .card-desc { font-size:14px; color:var(--muted); margin-top:4px; }
+    .card-foot { display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid var(--line); }
+    footer { border-top:1px solid var(--line); padding:32px 0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+    @media (max-width:768px) { .nav-links { display:none; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <a href="index.html" class="wordmark">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none"><path d="M10 6v20M10 19c0-5 12-5 12-10" stroke="#EDEDEA" stroke-width="2.5" stroke-linecap="round"/><circle cx="10" cy="26" r="3" fill="#EDEDEA"/><rect x="18.5" y="5.5" width="7" height="7" fill="#D4FF3A"/></svg>
+        <span>gitrate</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Explorer</a>
+        <a href="browse.html" class="active">Browse</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </div>
+      <a href="https://github.com/shreyagarwal72/foss-reviews-db/issues/new?template=submit-review.yml" target="_blank" class="btn-primary">Submit review</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="header">
+      <div class="mono">F-DROID &amp; GITHUB CATALOG</div>
+      <h1>Browse repositories</h1>
+      <input id="search" type="text" class="search" placeholder="Search apps or owner/repo..." />
+    </div>
+    <div id="grid" class="grid">
+      <div class="mono">LOADING CATALOG...</div>
+    </div>
+    <footer>
+      <span class="mono">© 2026 GITRATE</span>
+      <div class="nav-links" style="display:flex;">
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const RAW_BASE = "https://raw.githubusercontent.com/shreyagarwal72/foss-reviews-db/main";
+    const ISSUE_URL = "https://github.com/shreyagarwal72/foss-reviews-db/issues/new?template=submit-review.yml";
+    let apps = [];
+
+    async function load() {
+      const grid = document.getElementById("grid");
+      try {
+        const res = await fetch(`${RAW_BASE}/catalog.json?t=${Date.now()}`);
+        if (res.ok) {
+          const data = await res.json();
+          apps = data.apps || [];
+        }
+      } catch {}
+      if (!apps.length) {
+        const idxRes = await fetch(`${RAW_BASE}/index.json?t=${Date.now()}`).catch(() => null);
+        if (idxRes && idxRes.ok) {
+          const idx = await idxRes.json();
+          apps = (idx.repos || []).map(r => ({ name: r.repo, repo: r.repo, summary: `${r.reviewCount} review(s) · ★ ${r.averageRating}` }));
+        }
+      }
+      render(apps.slice(0, 60));
+    }
+
+    function render(list) {
+      const grid = document.getElementById("grid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="mono">NO REPOSITORIES FOUND YET.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(a => `
+        <div class="card">
+          <div>
+            <div class="card-title">${a.name}</div>
+            <div class="mono" style="margin-top:4px;">${a.repo}</div>
+            <div class="card-desc">${a.summary || ""}</div>
+          </div>
+          <div class="card-foot">
+            <a href="index.html?repo=${encodeURIComponent(a.repo)}" style="color:var(--ink);text-decoration:none;font-size:14px;">View reviews →</a>
+            <a href="${ISSUE_URL}&title=${encodeURIComponent('[Review] ' + a.repo)}" target="_blank" class="btn-primary">Rate</a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("search").addEventListener("input", (e) => {
+      const q = e.target.value.toLowerCase();
+      render(apps.filter(a => a.name.toLowerCase().includes(q) || a.repo.toLowerCase().includes(q)).slice(0, 60));
+    });
+
+    load();
+  </script>
+</body>
+</html>

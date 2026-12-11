@@ -562,9 +562,6 @@
 
     async function selectRepo(repo) {
       activeRepo = repo;
-      const url = new URL(window.location);
-      url.searchParams.set("repo", repo);
-      history.replaceState({}, "", url);
 
       document.getElementById("repo-list").classList.add("mobile-hidden");
       document.getElementById("repo-pane").classList.remove("mobile-hidden");

@@ -46,8 +46,8 @@
       <div class="nav-links">
         <a href="index.html">Explorer</a>
         <a href="browse.html" class="active">Browse</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="terms.html">Terms</a>
+        <a href="compare.html">Compare</a>
+        <a href="leaderboard.html">Leaderboard</a>
       </div>
       <a href="https://github.com/shreyagarwal72/foss-reviews-db/issues/new?template=submit-review.yml" target="_blank" class="btn-primary">Submit review</a>
     </div>
@@ -59,14 +59,19 @@
       <h1>Browse repositories</h1>
       <input id="search" type="text" class="search" placeholder="Search apps or owner/repo..." />
       <div id="tag-filters" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-        <button class="btn-primary" onclick="filterTag('')">All</button>
-        <button class="btn-primary" style="border-color:var(--line);color:var(--muted);" onclick="filterTag('lightweight')">Lightweight</button>
-        <button class="btn-primary" style="border-color:var(--line);color:var(--muted);" onclick="filterTag('android')">Android</button>
-        <button class="btn-primary" style="border-color:var(--line);color:var(--muted);" onclick="filterTag('music')">Music</button>
+        <button class="btn-primary filter-btn" data-tag="" onclick="filterTag('', this)">All</button>
+        <button class="btn-primary filter-btn" data-tag="lightweight" style="border-color:var(--line);color:var(--muted);" onclick="filterTag('lightweight', this)">Lightweight</button>
+        <button class="btn-primary filter-btn" data-tag="android" style="border-color:var(--line);color:var(--muted);" onclick="filterTag('android', this)">Android</button>
+        <button class="btn-primary filter-btn" data-tag="music" style="border-color:var(--line);color:var(--muted);" onclick="filterTag('music', this)">Music</button>
       </div>
     </div>
     <div id="grid" class="grid">
-      <div class="mono">LOADING CATALOG...</div>
+      <div class="card" style="height:150px;opacity:0.5;"></div>
+      <div class="card" style="height:150px;opacity:0.5;"></div>
+      <div class="card" style="height:150px;opacity:0.5;"></div>
+    </div>
+    <div style="text-align:center;padding-bottom:64px;">
+      <button id="load-more" class="btn-primary" style="display:none;" onclick="loadMore()">Load more</button>
     </div>
     <footer>
       <span class="mono">© 2026 GITRATE</span>
@@ -81,6 +86,8 @@
     const RAW_BASE = "https://raw.githubusercontent.com/shreyagarwal72/foss-reviews-db/main";
     const ISSUE_URL = "https://github.com/shreyagarwal72/foss-reviews-db/issues/new?template=submit-review.yml";
     let apps = [];
+    let filteredApps = [];
+    let visibleCount = 60;
 
     async function load() {
       const grid = document.getElementById("grid");
@@ -98,13 +105,16 @@
           apps = (idx.repos || []).map(r => ({ name: r.repo, repo: r.repo, summary: `${r.reviewCount} review(s) · ★ ${r.averageRating}` }));
         }
       }
-      render(apps.slice(0, 60));
+      filteredApps = apps;
+      render();
     }
 
-    function render(list) {
+    function render() {
       const grid = document.getElementById("grid");
+      const list = filteredApps.slice(0, visibleCount);
       if (!list.length) {
         grid.innerHTML = `<div class="mono">NO REPOSITORIES FOUND YET.</div>`;
+        document.getElementById("load-more").style.display = "none";
         return;
       }
       grid.innerHTML = list.map(a => `
@@ -120,17 +130,35 @@
           </div>
         </div>
       `).join("");
+      document.getElementById("load-more").style.display = filteredApps.length > visibleCount ? "inline-flex" : "none";
     }
 
-    function filterTag(tag) {
+    function loadMore() {
+      visibleCount += 60;
+      render();
+    }
+
+    function filterTag(tag, btn) {
+      document.querySelectorAll(".filter-btn").forEach(b => {
+        b.style.borderColor = "var(--line)";
+        b.style.color = "var(--muted)";
+      });
+      if (btn) {
+        btn.style.borderColor = "var(--accent)";
+        btn.style.color = "var(--accent)";
+      }
       document.getElementById("search").value = tag;
       const q = tag.toLowerCase();
-      render(apps.filter(a => a.name.toLowerCase().includes(q) || a.repo.toLowerCase().includes(q) || (a.summary || "").toLowerCase().includes(q)).slice(0, 60));
+      filteredApps = apps.filter(a => a.name.toLowerCase().includes(q) || a.repo.toLowerCase().includes(q) || (a.summary || "").toLowerCase().includes(q));
+      visibleCount = 60;
+      render();
     }
 
     document.getElementById("search").addEventListener("input", (e) => {
       const q = e.target.value.toLowerCase();
-      render(apps.filter(a => a.name.toLowerCase().includes(q) || a.repo.toLowerCase().includes(q)).slice(0, 60));
+      filteredApps = apps.filter(a => a.name.toLowerCase().includes(q) || a.repo.toLowerCase().includes(q) || (a.summary || "").toLowerCase().includes(q));
+      visibleCount = 60;
+      render();
     });
 
     load();

@@ -60,6 +60,10 @@
     const ISSUE_URL = `https://github.com/${DB_REPO}/issues/new?template=submit-review.yml`;
     const repo = new URLSearchParams(window.location.search).get("r") || new URLSearchParams(window.location.search).get("repo");
 
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
     function timeAgo(dateStr) {
       const days = Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000);
       if (days < 1) return "TODAY";
@@ -133,13 +137,13 @@
         reviewsHtml = distHtml + (data.reviews || []).map((rev) => `
           <div class="review-card">
             <div class="review-head">
-              <span class="lime-label"><a href="user.html?u=${encodeURIComponent(rev.author)}" style="color:var(--accent);text-decoration:none;">@${rev.author}</a> ${rev.version ? '· ' + rev.version : ''} ${rev.contributor ? '<span style="border:1px solid var(--accent);padding:1px 5px;border-radius:4px;font-size:11px;margin-left:4px;">CONTRIBUTOR</span>' : ''}</span>
+              <span class="lime-label"><a href="user.html?u=${encodeURIComponent(rev.author)}" style="color:var(--accent);text-decoration:none;">@${esc(rev.author)}</a> ${rev.version ? '· ' + esc(rev.version) : ''} ${rev.contributor ? '<span style="border:1px solid var(--accent);padding:1px 5px;border-radius:4px;font-size:11px;margin-left:4px;">CONTRIBUTOR</span>' : ''}</span>
               <span class="mono-num" style="color:var(--accent);">★ ${rev.rating}/5 ${rev.helpfulCount ? `· 👍 ${rev.helpfulCount}` : ''}</span>
             </div>
-            <div style="font-weight:500;font-size:17px;margin-bottom:6px;">${rev.title}</div>
-            <div style="font-size:15px;color:var(--muted);">${rev.body}</div>
-            ${rev.tags?.length ? `<div class="tag-list">${rev.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>` : ''}
-            ${rev.maintainerReply ? `<div class="reply-box"><div class="mono" style="color:var(--accent);margin-bottom:4px;">MAINTAINER REPLY (@${rev.maintainerReply.author})</div><div>${rev.maintainerReply.body}</div></div>` : ''}
+            <div style="font-weight:500;font-size:17px;margin-bottom:6px;">${esc(rev.title)}</div>
+            <div style="font-size:15px;color:var(--muted);">${esc(rev.body)}</div>
+            ${rev.tags?.length ? `<div class="tag-list">${rev.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+            ${rev.maintainerReply ? `<div class="reply-box"><div class="mono" style="color:var(--accent);margin-bottom:4px;">MAINTAINER REPLY (@${esc(rev.maintainerReply.author)})</div><div>${esc(rev.maintainerReply.body)}</div></div>` : ''}
             <div style="margin-top:10px;text-align:right;">
               <a href="https://github.com/${DB_REPO}/issues/new?title=${encodeURIComponent('[Report] ' + repo + ' (' + rev.id + ')')}" target="_blank" class="mono" style="font-size:12px;text-decoration:none;color:var(--muted);">Report</a>
             </div>

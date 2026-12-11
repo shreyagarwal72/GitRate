@@ -32,6 +32,7 @@
     <div class="mono">LOADING REVIEWER...</div>
   </main>
   <script>
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const RAW_BASE = "https://raw.githubusercontent.com/shreyagarwal72/foss-reviews-db/main";
     const user = new URLSearchParams(window.location.search).get("u");
 
@@ -63,8 +64,8 @@
               <a href="repo.html?r=${encodeURIComponent(repo)}" style="color:var(--accent);text-decoration:none;font-weight:500;">${repo} ↗</a>
               <span class="mono" style="color:var(--accent);">★ ${rev.rating}/5</span>
             </div>
-            <div style="font-weight:500;margin-bottom:4px;">${rev.title}</div>
-            <div style="color:var(--muted);font-size:15px;">${rev.body}</div>
+            <div style="font-weight:500;margin-bottom:4px;">${esc(rev.title)}</div>
+            <div style="color:var(--muted);font-size:15px;">${esc(rev.body)}</div>
           </div>
         `).join("") : `<div class="mono">NO REVIEWS FOUND FOR @${user}.</div>`}
       `;

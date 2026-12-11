@@ -338,6 +338,9 @@
       .ui-topbar { height: auto; padding: 12px 16px; flex-direction: column; align-items: stretch; gap: 10px; }
       .ui-grid { grid-template-columns: minmax(0, 1fr); }
       .ui-list { border-right: none; border-bottom: 1px solid var(--line); }
+      .ui-list.mobile-hidden { display: none; }
+      .ui-pane.mobile-hidden { display: none; }
+      .mobile-back { display: inline-flex !important; }
       .ui-pane { padding: 16px; }
       .ui-search { width: 100%; }
       .how-row { grid-template-columns: 1fr; gap: 8px; }
@@ -380,7 +383,14 @@
     <section id="inbox" class="product-ui">
       <div class="ui-topbar">
         <span id="inbox-count" class="mono">REPOS · LOADING</span>
-        <input id="search" type="text" class="ui-search" placeholder="Filter owner/repo..." />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input id="search" type="text" class="ui-search" placeholder="Filter owner/repo..." />
+          <select id="sort" class="ui-search" style="width:auto;">
+            <option value="rating">Highest Rated</option>
+            <option value="reviews">Most Reviewed</option>
+            <option value="recent">Recently Updated</option>
+          </select>
+        </div>
       </div>
       <div class="ui-grid">
         <div id="repo-list" class="ui-list"></div>
@@ -475,13 +485,39 @@
       `).join("");
     }
 
+    function getSortedFiltered() {
+      const q = document.getElementById("search").value.toLowerCase();
+      const sort = document.getElementById("sort").value;
+      let list = allRepos.filter((r) => r.repo.toLowerCase().includes(q));
+      if (sort === "rating") list.sort((a, b) => b.averageRating - a.averageRating || b.reviewCount - a.reviewCount);
+      if (sort === "reviews") list.sort((a, b) => b.reviewCount - a.reviewCount || b.averageRating - a.averageRating);
+      if (sort === "recent") list.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      return list;
+    }
+
+    function showMobileList() {
+      document.getElementById("repo-list").classList.remove("mobile-hidden");
+      document.getElementById("repo-pane").classList.add("mobile-hidden");
+    }
+
+    function timeAgo(dateStr) {
+      const days = Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000);
+      if (days < 1) return "TODAY";
+      if (days < 30) return `${days}D AGO`;
+      if (days < 365) return `${Math.floor(days / 30)}MO AGO`;
+      return `${Math.floor(days / 365)}Y AGO`;
+    }
+
     async function selectRepo(repo) {
       activeRepo = repo;
       const url = new URL(window.location);
       url.searchParams.set("repo", repo);
       history.replaceState({}, "", url);
 
-      renderList(allRepos.filter(r => r.repo.toLowerCase().includes(document.getElementById("search").value.toLowerCase())));
+      document.getElementById("repo-list").classList.add("mobile-hidden");
+      document.getElementById("repo-pane").classList.remove("mobile-hidden");
+
+      renderList(getSortedFiltered());
       const pane = document.getElementById("repo-pane");
       pane.innerHTML = `<div class="mono">LOADING ${repo}...</div>`;
 
@@ -491,19 +527,30 @@
       let ghHtml = "";
 
       try {
-        const [revRes, ghRes] = await Promise.allSettled([
+        const [revRes, ghRes, relRes] = await Promise.allSettled([
           fetch(`${RAW_BASE}/reviews/${repo}.json?t=${Date.now()}`),
-          fetch(`https://api.github.com/repos/${repo}`)
+          fetch(`https://api.github.com/repos/${repo}`),
+          fetch(`https://api.github.com/repos/${repo}/releases/latest`)
         ]);
+
+        let releaseTag = "";
+        if (relRes.status === "fulfilled" && relRes.value.ok) {
+          const rel = await relRes.value.json();
+          if (rel.tag_name) {
+            releaseTag = ` · <a href="${rel.html_url}" target="_blank" style="color:var(--accent);text-decoration:none;">LATEST: ${rel.tag_name} ↗</a>`;
+          }
+        }
 
         if (ghRes.status === "fulfilled" && ghRes.value.ok) {
           const gh = await ghRes.value.json();
+          const daysOld = Math.floor((Date.now() - new Date(gh.pushed_at).getTime()) / 86400000);
+          const health = daysOld <= 90 ? "ACTIVE" : daysOld <= 365 ? "SLOW" : "STALE";
           ghHtml = `
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;">
               <img src="${gh.owner.avatar_url}" alt="${repo}" width="36" height="36" style="border-radius:6px;" />
               <div style="min-width:0;flex:1;">
                 <div style="font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${gh.description || "No description"}</div>
-                <div class="mono" style="margin-top:2px;">★ ${gh.stargazers_count.toLocaleString()} STARS · ${gh.language || "FOSS"}</div>
+                <div class="mono" style="margin-top:2px;">★ ${gh.stargazers_count.toLocaleString()} · ${health} (${timeAgo(gh.pushed_at)})${releaseTag}</div>
               </div>
             </div>
           `;
@@ -515,7 +562,7 @@
           reviewsHtml = (data.reviews || []).map((rev) => `
             <div class="review-card">
               <div class="review-head">
-                <span class="lime-label">@${rev.author} ${rev.version ? '· ' + rev.version : ''}</span>
+                <span class="lime-label">@${rev.author} ${rev.version ? '· ' + rev.version : ''} ${rev.contributor ? '<span style="border:1px solid var(--accent);padding:1px 5px;border-radius:4px;font-size:11px;margin-left:4px;">CONTRIBUTOR</span>' : ''}</span>
                 <span class="mono-num" style="color:var(--accent);">★ ${rev.rating}/5</span>
               </div>
               <div style="font-weight:500;font-size:16px;margin-bottom:6px;">${rev.title}</div>
@@ -534,6 +581,7 @@
 
       pane.innerHTML = `
         <div>
+          <button onclick="showMobileList()" class="mono mobile-back" style="display:none;background:none;border:none;cursor:pointer;margin-bottom:14px;color:var(--accent);">← ALL REPOS</button>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
             <a href="https://github.com/${repo}" target="_blank" style="font-size:20px;font-weight:500;color:var(--ink);text-decoration:none;">
               ${repo} ↗
@@ -552,10 +600,8 @@
       `;
     }
 
-    document.getElementById("search").addEventListener("input", (e) => {
-      const q = e.target.value.toLowerCase();
-      renderList(allRepos.filter((r) => r.repo.toLowerCase().includes(q)));
-    });
+    document.getElementById("search").addEventListener("input", () => renderList(getSortedFiltered()));
+    document.getElementById("sort").addEventListener("change", () => renderList(getSortedFiltered()));
 
     loadIndex();
   </script>

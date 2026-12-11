@@ -126,7 +126,7 @@
           </div>
           <div class="card-foot">
             <a href="repo.html?r=${encodeURIComponent(a.repo)}" style="color:var(--ink);text-decoration:none;font-size:14px;">View reviews →</a>
-            <a href="${ISSUE_URL}&title=${encodeURIComponent('[Review] ' + a.repo)}" target="_blank" class="btn-primary">Rate</a>
+            <a href="${ISSUE_URL}&title=${encodeURIComponent('[Review] ' + a.repo)}&repo=${encodeURIComponent(a.repo)}" target="_blank" class="btn-primary">Rate</a>
           </div>
         </div>
       `).join("");

@@ -2,7 +2,7 @@
 
 Community-driven 1–5 star ratings, version-aware reviews, and quick tags for GitHub repositories and F-Droid apps.
 
-**Live Website:** https://shreyagarwal72.github.io/GitRate/  
+**Live Website:** https://gitrate.pages.dev/  
 **Database Repository:** https://github.com/shreyagarwal72/foss-reviews-db
 
 ---

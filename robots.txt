@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://shreyagarwal72.github.io/GitRate/sitemap.xml
+Sitemap: https://gitrate.pages.dev/sitemap.xml

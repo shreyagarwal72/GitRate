@@ -46,6 +46,10 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--paper); }
+    ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
 
     body {
       background: var(--paper);
@@ -430,6 +434,11 @@
         </svg>
         <span>gitrate</span>
       </a>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:14px;">
+        <a href="browse.html" style="color:var(--muted);text-decoration:none;">Browse</a>
+        <a href="privacy.html" style="color:var(--muted);text-decoration:none;">Privacy</a>
+        <a href="terms.html" style="color:var(--muted);text-decoration:none;">Terms</a>
+      </div>
       <span class="mono" style="text-transform:none;letter-spacing:0.02em;">
         Designed and Created by <a href="https://vanshubhai.vercel.app/" target="_blank" style="color:var(--ink);text-decoration:none;">Vanshu</a> · Idea by <a href="https://hariprabhu.com/" target="_blank" style="color:var(--ink);text-decoration:none;">Hari Prabhu</a>
       </span>
